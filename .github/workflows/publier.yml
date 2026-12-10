@@ -1,8 +1,10 @@
 name: Relevé Vélib' et publication
 
+# Chaque passage relève les stations 3 fois, à 15 minutes d'écart (environ 31 minutes),
+# puis publie le site. GitHub espace souvent les lancements planifiés d'une à deux heures.
 on:
   schedule:
-    - cron: "*/10 * * * *"   # toutes les 10 minutes (GitHub peut décaler de quelques minutes)
+    - cron: "7,37 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -19,21 +21,32 @@ concurrency:
 jobs:
   publier:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     environment:
       name: github-pages
-      url: ${{ steps.deploiement.outputs.page_url }}
+      url: ${{ steps.deploiement.outputs.page_url || steps.deploiement2.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
       - name: Relever les stations
         run: node scripts/releve.mjs
         env:
           PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+          # Un envoi de code publie tout de suite, avec un seul relevé
+          RELEVES: ${{ github.event_name == 'push' && '1' || '3' }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - id: deploiement
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      # Seconde tentative : GitHub ne retrouve parfois pas tout de suite le paquet envoyé
+      - name: Attendre avant la seconde tentative
+        if: steps.deploiement.outcome == 'failure'
+        run: sleep 60
+      - id: deploiement2
+        if: steps.deploiement.outcome == 'failure'
+        uses: actions/deploy-pages@v5

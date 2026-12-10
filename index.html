@@ -57,6 +57,7 @@ input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px
 .seg button:hover,.btn:hover{border-color:var(--blue)}
 button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .note{font-size:14px;color:var(--mute);margin-top:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .live{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-bottom:8px}
 .live i{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
 .live.on i{background:var(--green)}.live.sim i{background:var(--blue)}.live.off i{background:var(--coral)}
@@ -118,6 +119,7 @@ footer a{color:var(--blue)}
 </div>
 
 <form class="card ctl" id="ctl" autocomplete="off">
+<h2 class="sr-only">Régler la situation</h2>
 <h3>Heure</h3>
 <div class="row"><input type="range" id="heure" min="0" max="1435" step="5" aria-label="Heure actuelle"><output id="oHeure">17 h 20</output></div>
 <div class="seg" style="margin-top:4px"><button type="button" class="btn" id="maintenant">Maintenant</button><button type="button" class="btn" data-h="485">8 h 05</button><button type="button" class="btn" data-h="760">12 h 40</button><button type="button" class="btn" data-h="1080">18 h</button></div>
@@ -180,7 +182,7 @@ footer a{color:var(--blue)}
 
 <footer class="band">
 <div class="wrap">
-<p>Projet étudiant de big data (M1). Site indépendant, sans lien avec Vélib' Métropole. Entraînement : flux open data Vélib' Métropole, relevé toutes les 5 minutes du 7 au 27 novembre 2026. En direct : le même flux, relevé toutes les 10 minutes environ ; météo du Panthéon par <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
+<p>Projet étudiant de big data (M1). Site indépendant, sans lien avec Vélib' Métropole. Entraînement : flux open data Vélib' Métropole, relevé toutes les 5 minutes du 7 au 27 novembre 2026. En direct : le même flux, relevé trois fois à 15 minutes d'écart, environ toutes les 1 à 2 heures ; météo du Panthéon par <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
 </div>
 </footer>
 
@@ -254,8 +256,8 @@ function etiquetteDirect() {
   const age = Math.round((Date.now() - L.t) / 60000), me = L.s["5203"];
   const t = `Relevé Vélib' de ${hhmm(paris(L.t).min)} (il y a ${age} min)`;
   const tr = L.proche(30, "5203") == null ? " · tendance inconnue, supposée stable" : "";
-  el.className = "live " + (age > 30 ? "off" : "on");
-  $("liveTxt").textContent = (me && !me[3] ? "Station fermée selon Vélib' · " : "") + t + (METEO ? " · météo actuelle" : "") + tr + (age > 30 ? " · relevé ancien" : "");
+  el.className = "live " + (age > 150 ? "off" : "on");
+  $("liveTxt").textContent = (me && !me[3] ? "Station fermée selon Vélib' · " : "") + t + (METEO ? " · météo actuelle" : "") + tr + (age > 150 ? " · relevé ancien" : "");
 }
 
 // ---------- dessin de la borne ----------
