@@ -38,6 +38,7 @@ async function relever() {
     // [vélos, dont électriques, bornes libres, ouverte]
     s[c] = [st.num_bikes_available, elec, st.num_docks_available, ouverte];
   }
+  if (!s["5203"]) throw new Error(`réponse sans la station 5203 (${Object.keys(s).length} stations)`);
   return s;
 }
 
